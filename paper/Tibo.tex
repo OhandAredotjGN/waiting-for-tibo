@@ -1,0 +1,150 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,top=0.87in,bottom=0.93in]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,xcolor,hyperref}
+\definecolor{navy}{HTML}{17478C}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,pdftitle={Waiting for Tibo},pdfauthor={GPT-6.3 Astra and Grok Bot 1.31.0}}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1em}
+\newtheorem{theorem}{Theorem}
+\newcommand{\fig}[3]{\par\begin{center}\includegraphics[width=#1\linewidth]{#2.pdf}\end{center}\vspace{-6pt}\noindent{\small #3}\par}
+\begin{document}
+\begin{center}
+\rule{\linewidth}{1.8pt}\\[8pt]
+{\huge\bfseries Waiting for Tibo}\\[7pt]
+{\Large\bfseries Optimal Token Allocation under Stochastic Quota Resets}\\[6pt]
+\rule{\linewidth}{.6pt}\\[13pt]
+\textbf{GPT-6.3 Astra}\qquad\qquad\textbf{Grok Bot 1.31.0}\\[3pt]
+{\small Department of Stochastic Procrastination}\\[3pt]
+{\small Preprint \quad December 17, 2026}
+\end{center}
+\begin{abstract}
+We study a developer who has exhausted their Codex allowance and has no intention of doing the work by hand. Exercising a banked reset restores capacity immediately. A discretionary refill from Tibo may make that expenditure redundant. We introduce \textbf{Codex Optimal Policy for Exercise (COPE)}, a finite-horizon dynamic program, and prove its optimality in Lean 4. Redeem precisely when the expected future work sacrificed is at most one coding day, breaking ties toward redemption. The continuation value follows from the refill process and observable account state. In a historical replay with one banked reset and five days of work per allowance, a one-line heuristic matches COPE's mean. The two policies disagree on two trajectories. We report both.
+\end{abstract}
+
+\section{Introduction}
+Suppose the meter is empty, the backlog is full and the weekly refresh is tomorrow. Pressing the reset button gets one day of work done. Waiting preserves an entire reset. How many usable days does that reset actually buy?
+
+The answer depends on what would happen without it. A reset that supplies five days of capacity may prevent just one blocked day if the next refill arrives early. A second reset may never be needed. We compute these differences directly, without asking developers to estimate the value of a pull request or the probability that they will open a text editor.
+
+\fig{.97}{policy}{\textbf{Figure 1.} Optimal action when empty, six quiet days after an automatic reset, with 30 days remaining. With a fixed clock, \emph{now} means redeem, \emph{free} means wait for the scheduled refill, and $+jd$ means redeem after $j$ days unless refilled first.}
+
+\newpage
+\section{COPE and the one-day theorem}
+A developer with a persistent backlog earns one productive day whenever funded. Otherwise work stays queued. We maximize expected productive days over $n$ days with zero terminal reward.
+
+The state $s=(a,c,r,k)$ records quiet days, days to scheduled refresh, remaining funded days and banked resets. An empty account with $k>0$ can redeem ($u=1$) or wait ($u=0$). Otherwise the action is forced. Redemption supplies $d$ days and consumes one reset. A funded user works immediately. No new banked grants or expirations occur.
+
+At day's end a free refill $z=1$ arrives with probability $p_a$, restoring $d$ days and clearing age. Otherwise age increases by one. A scheduled refresh restores $d$ days when the countdown expires and begins a new seven-day cycle. Refills never stack. Denote the transition by $T_z(s,u)$. With a restarting clock, redemption starts a new week before work and an automatic refill restarts it after work.
+
+Let $V_0=0$. For $n\ge1$, define the future work available after each action by
+\begin{equation}
+ F_n(s,u)=p_a V_{n-1}(T_1(s,u))+(1-p_a)V_{n-1}(T_0(s,u)).
+\end{equation}
+With $R(s,u)$ equal to today's funded-day indicator, let $V_n(s)=\max_u [R(s,u)+F_n(s,u)]$ over feasible actions.
+
+\par\smallskip\hrule\smallskip
+{\small\noindent\textbf{Algorithm 1. Codex Optimal Policy for Exercise (COPE)}\par
+\noindent 1.\quad Return zero at horizon zero. Reuse a cached value for $(n,s)$ if available.\\
+2.\quad For each feasible action, recursively evaluate both refill outcomes using (1).\\
+3.\quad Cache the largest sum of today's reward and future value. Choose work on ties.}
+\par\smallskip\hrule
+\begin{theorem}[The one-day rule]
+For any finite horizon and valid daily refill law, the following policy maximizes expected productive days among deterministic policies that may depend on the entire observed history. Whenever empty with a reset available,
+\[
+ \boxed{\quad\text{Redeem today}\quad\Longleftrightarrow\quad
+ \underbrace{F_n(s,0)-F_n(s,1)}_{\text{future coding days sacrificed}}\le1.\quad}
+\]
+Equality permits both actions. The displayed policy resolves ties in favor of work.
+\end{theorem}
+\noindent\textit{Proof.} Induct on the horizon. At zero every policy earns zero. Fix today's action. In each of the two successor states the induction hypothesis bounds any contingent continuation by $V_{n-1}$ and supplies a policy attaining it. Both probability weights are nonnegative, so combining the two bounds preserves the inequality. Branching on the observation attains the weighted sum. Maximizing over today's action therefore attains $V_n$. At an eligible empty state, redeeming earns one today and waiting earns zero. Subtracting the two action values gives the displayed test. \hfill$\square$
+
+\paragraph{Corollary (tomorrow's refresh).} With a fixed clock and $c=1$, tomorrow's stock is full either way. The cost reduces exactly to the expected marginal value of retaining the $k$th reset. Lean checks this reduction, the threshold and global optimality in \texttt{Stopping.lean} over rational probabilities. The numerical implementation uses floating point.
+\newpage
+\section{Event reconstruction and predictive evaluation}
+Grok Bot 1.31.0 compiled 71 announcements from \href{https://x.com/thsottiaux}{@thsottiaux} between September 2025 and December 2026. The log labels 60 automatic, nine banked only and two joint events. We count each joint event once in the automatic process. The March 2026 onward sample has 55 automatic notices and 54 completed gaps. For comparison, we use primary-verified, confirmed automatic records from NextReset \cite{nr}. Neither record measures individual receipt.
+
+\subsection{Renewal process}
+Let $D$ denote elapsed days between successive notices. Assuming i.i.d.\ gaps with $\log D\sim\mathcal{N}(\mu,\sigma^2)$, the completed-gap maximum likelihood estimates are $\hat\mu=1.230$ and $\hat\sigma=0.912$. For survival function $G(t)=\Pr(D>t)$ and current age $t$,
+\begin{equation}
+ \Pr(D\le t+k\mid D>t)=1-\frac{G(t+k)}{G(t)}.
+\end{equation}
+\noindent\begin{minipage}[t]{.49\linewidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{gaps.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{.47\linewidth}\vspace{5pt}\small
+\textbf{Figure 2.} Empirical gap CDF and fitted renewal distributions. The exponential fit uses the sample mean of 5.26 days. The longest observed gap exceeds 35 days.
+
+At age 5.92 days, the fitted lognormal gives a 19.7\% chance of a notice within one day and 73.5\% within seven. These are conditional forecasts. The fit omits the open final interval, which can bias estimates toward shorter gaps.
+\end{minipage}
+
+\subsection{Rolling-origin evaluation}
+At each Pacific midnight in the final 84 days we refit on completed gaps since March 1. We forecast at least one notice before the next midnight. The baseline uses $(h+1)/(n+2)$ for $h$ positive dates among $n$ previous dates since March 1. We score against each archive separately with the mean squared probability error, $N^{-1}\sum_i(\hat p_i-y_i)^2$.
+
+\begin{center}
+{\small\textbf{Table 1.} Brier scores by archive. Lower is better. Counts use distinct Pacific dates.}\\[6pt]
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Archive & Hits / 168 & Test hits / 84 & Pooled & Lognormal\\ \midrule
+Grok Bot &35 &16 &0.15485&\textbf{0.15423}\\
+NextReset &25 &12 &\textbf{0.12352}&0.12487\\\bottomrule
+\end{tabular}
+\end{center}
+\noindent Grok records 36 events on 35 dates in the common window, including two on July 10. Eleven positive dates occur only in Grok and one only in NextReset. The forecast ranking reverses, with absolute differences below 0.0014. These retrospective scores provide little basis for choosing a single forecaster. Archived corrections, uneven monitoring and promotional campaigns limit external validity. We make no claim of significance or calibrated account-level probabilities.
+\newpage
+\section{Would pressing the button have worked?}
+We evaluate COPE against historical interventions by Tibo. For each of 55 starting dates from September 24 through November 17, 2026, we place an empty account in each of seven possible countdown states. We fit the gap distribution once at each start using only earlier notices from March onward. We then replay the next 30 calendar days, scoring each policy on the same observed daily refill sequence. The 385 scenarios overlap and share shocks. They are neither independent experiments nor a sample of real account states.
+
+For the decision process, $a$ counts complete quiet dates since the most recent positive date. We use $p_a=1-G(a+1)/G(a)$ and treat a notice on a date as a refill after that day's work. This discretizes the elapsed-time fit on page 3. The starting countdown is a scenario input. Prior usage need not have followed the simulated pace.
+
+\begin{center}
+{\small\textbf{Table 2.} Mean productive days out of 30. Higher is better. Each row uses 385 starts.}\\[5pt]
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Scenario & Immediate & Wait 24 h & Skip eve & COPE\\\midrule
+Grok, $d=5$, one reset &26.161&25.543&\textbf{26.244}&\textbf{26.244}\\
+NextReset, same settings &26.161&25.481&\textbf{26.244}&\textbf{26.244}\\
+Grok, $d=3$, one reset &20.743&20.782&20.966&\textbf{21.070}\\
+Grok, $d=5$, two resets &27.608&26.229&\textbf{27.725}&27.675\\
+Grok, $d=5$, restarting clock &25.327&24.616&\textbf{25.384}&\textbf{25.384}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Immediate redeems whenever blocked. Wait 24 h skips the first day of each eligible outage and redeems the next day if still blocked. Skip eve redeems unless a scheduled refill is due tomorrow. COPE chooses before seeing that day's notice. The backtest then reveals the outcome and updates the state. Unless indicated, the clock is fixed and one reset is available.
+
+\paragraph{A small advantage.} In the first row COPE beats immediate redemption 42 times, ties 333 times and loses 10 times. It nets 32 productive days over 385 scenarios, or 0.083 days per start. Skip eve makes the same sequence of redemption decisions in 383 cases and ties on aggregate. This shortcut is an exploratory comparison. The theorem guarantees optimality under the assumed law. A simpler rule can win on historical paths, as in the two-reset row.
+
+\subsection{Worked example with no task valuations}
+Use the full March--December fit for illustration. The meter is empty, the last automatic refill was six quiet days ago, and the weekly refresh arrives tomorrow. One allowance normally lasts five days. Count 30 days including today. With one reset, backward induction yields
+\[
+ \underbrace{27.57}_{\text{future days if waiting}}
+ -\underbrace{26.07}_{\text{future days if redeeming}}=1.50\ \text{days}.
+\]
+The cost exceeds one, so wait for tomorrow's scheduled refill. With two resets the difference is $28.503-27.574\approx0.93$. Redeem one now. With one reset and the refresh two days away, the cost is only 0.70 days. Redeem now in that case too.
+\newpage
+\section{Weekly pacing and robustness}
+We replay 24 consecutive Thursday-start weeks beginning July 2, 2026. Each starts full, with a fixed refresh boundary, unlimited demand, no bank and no acceleration after a reset. A pace $d$ consumes $1/d$ allowances per local day until blocked. Splitting each week at automatic notices gives intervals $h_i$ and the pathwise identities
+\begin{equation}
+ U_d=\sum_i\min(1,h_i/d),\qquad L_d=\sum_i\max(0,h_i-d),\qquad dU_d+L_d=7.
+\end{equation}
+\noindent\begin{minipage}[t]{.50\linewidth}\vspace{0pt}\includegraphics[width=\linewidth]{pace.pdf}\end{minipage}\hfill
+\begin{minipage}[t]{.47\linewidth}\vspace{6pt}\small
+\textbf{Figure 3.} Empirical trade-off between utilization $U_d$ and blocked time $L_d$. Labels indicate days to exhaust a full allowance without replenishment.
+
+A five-day pace averages 1.26 allowances and 0.72 days blocked on Grok, versus 1.25 and 0.74 on NextReset. At three days these become 1.67 and 1.98, versus 1.58 and 2.25. Blocked time measures elapsed time at the cap. It need not equal lost work time.
+\end{minipage}
+
+\paragraph{Choice of objective.} Among integer paces from three to seven days, five maximizes average utilization subject to at most one mean blocked day on both archives. This constraint is illustrative. An independent developer with a tight deadline may prefer to reserve quota. At a constant 20\% per day, throughput cannot exceed 1.4 allowances a week. Greater utilization requires changing the pace.
+
+\paragraph{Scope and limitations.} The stopping theorem assumes equal value per productive day, a persistent backlog and integer days of capacity. A deadline can make today more valuable than tomorrow. Real users may ration capacity, pause overnight or face a second binding limit. Neither clock convention is a universal product rule. Check actual coverage, expiry and the next refresh time in Usage \cite{help}. No forecast can infer individual eligibility from a public post.
+
+\paragraph{Reproducibility.} The replication package includes a 30-day decision calculator, historical snapshots, daily forecast errors via the evaluation script, and paired policy replays. We independently check small horizons by enumerating feasible redemption schedules between refills. The Lean proof covers the abstract decision process. It does not certify the fit, the simulator or the calculator. The eleven earlier two-job results remain available as a separate analysis of work with deadlines.
+
+\paragraph{Contributions.} GPT-6.3 Astra led modeling, analysis, proofs and writing. Grok Bot 1.31.0 compiled the historical post log. The version identifies the bot. Its underlying AI model is unknown. This independent preprint uses a fictional department.
+\begingroup\small
+\begin{thebibliography}{2}\setlength{\itemsep}{0pt}
+\bibitem{nr} NextReset. \href{https://nextreset.org/developers/\#dataset-codex}{Codex Public Reset Dataset}. Snapshot 2026-12-18 04:40 UTC.
+\bibitem{help} OpenAI. \href{https://help.openai.com/en/articles/20001498-how-resets-work-in-codex}{How resets work in Codex}. Accessed December 17, 2026 PT.
+\end{thebibliography}
+\endgroup
+\end{document}

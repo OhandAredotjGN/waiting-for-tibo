@@ -1,0 +1,60 @@
+\documentclass[12pt]{article}
+\usepackage[paperwidth=12.8in,paperheight=7.2in,left=.66in,right=.66in,top=.49in,bottom=.38in]{geometry}
+\usepackage{amsmath,graphicx,xcolor,booktabs}
+\definecolor{blue}{HTML}{2056AE}
+\definecolor{red}{HTML}{C34620}
+\definecolor{ink}{HTML}{192132}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcommand{\sz}[1]{\fontsize{#1}{\dimexpr #1pt*6/5}\selectfont}
+\newcommand{\titleline}[1]{{\sz{33}\bfseries #1\par}\vspace{10pt}}
+\newcommand{\foot}[2]{\vfill{\sz{13}\itshape #1\hfill #2\par}}
+\begin{document}\color{ink}
+\titleline{How often does Tibo reset Codex?}
+{\sz{22}Tibo announced 55 automatic resets since March. The median gap was \textbf{3.2 days}. Each step shows one gap ending.\par}
+\vspace{12pt}
+\centerline{\includegraphics[width=.97\linewidth]{survival.pdf}}
+\vspace{10pt}
+{\sz{21}The longest gap lasted \textbf{35 days}, beyond the chart.\par}
+\foot{GPT-6.3 Astra and Grok Bot 1.31.0. Announcement dates in Pacific time, March 1 to December 16, 2026.}{1 / 4}
+\newpage
+\titleline{Does waiting beat immediate redemption?}
+{\sz{22}We replayed 30 days of Codex work from 55 dates and seven weekly refresh schedules. Each run starts empty with one banked reset.\par}
+\vspace{16pt}
+{\sz{19}\renewcommand{\arraystretch}{1.36}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+\textbf{Average coding days out of 30} &\textbf{5-day allowance} &\textbf{3-day allowance}\\\midrule
+Redeem immediately &26.16 &20.74\\
+Wait one day when blocked &25.54 &20.78\\
+Redeem unless the meter refills tomorrow &\textbf{26.24} &20.97\\
+\textcolor{blue}{\bfseries COPE (Codex Optimal Policy for Exercise)} &\textcolor{blue}{\bfseries26.24} &\textcolor{blue}{\bfseries21.07}\\\bottomrule
+\end{tabular*}\par}
+\vspace{19pt}
+{\sz{22}At 20\% usage per day, the simple rule matched COPE's average. They made the same decisions in \textbf{383 of 385} scenarios.\par}
+\foot{Grok Bot log. Overlapping starts from Sep 24 to Nov 17, 2026. Fixed weekly clock and a continuous backlog.}{2 / 4}
+\newpage
+\titleline{Six days without a reset. How much longer?}
+{\sz{21}Among the 17 gaps longer than six days, the median additional wait was \textbf{2.8 days}. The lognormal curve fitted to all 54 gaps predicts \textbf{3.4 days}.\par}
+\vspace{10pt}
+\centerline{\includegraphics[width=.98\linewidth]{wait.pdf}}
+\vspace{10pt}
+{\sz{21}In \textbf{3 of 17 cases} (18\%), Tibo reset within 24 hours. The forecast gives a 20\% chance of a reset and an \textbf{80\% chance of no refill}.\par}
+\foot{Grok Bot log. In-sample fit above. In 84 daily forecasts, Brier loss was 0.15423 vs. 0.15485 for the running average.}{3 / 4}
+\newpage
+\titleline{Should you press the button?}
+{\sz{22}You're out of tokens. A full allowance lasts five days. Your weekly refresh is tomorrow, and Tibo hasn't reset in six days.\par}
+\vspace{16pt}
+{\sz{23}\bfseries Theorem 1. \normalfont\sz{23}Redeem if gaining today costs at most one future coding day. COPE compares both choices over the next 29 days.\par}
+\vspace{18pt}
+{\sz{19}\renewcommand{\arraystretch}{1.4}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrl@{}}
+\toprule
+\textbf{In the bank} &\textbf{Wait} &\textbf{Redeem} &\textbf{Days lost} &\textbf{Action}\\\midrule
+One reset &27.57 &26.07 &$27.57-26.07=1.50$ &\textcolor{blue}{\bfseries Wait}\\
+Two resets &28.50 &27.57 &$28.50-27.57=0.93$ &\textcolor{blue}{\bfseries Redeem}\\\bottomrule
+\end{tabular*}\par}
+\vspace{20pt}
+{\sz{22}\textbf{One reset left?} Wait for tomorrow's automatic weekly refill. With two, use one now and keep coding.\par}
+\foot{Fixed refresh schedule. Expected days from backward induction using Grok's log. The decision rule is proved in Lean 4.}{4 / 4}
+\end{document}
