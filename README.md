@@ -31,6 +31,8 @@ Download [Calculator.html](Calculator.html) and open it offline. Enter days sinc
 - **A shortcut** matched that average. Redeem unless the scheduled refresh is tomorrow. This made the same decisions in 383 of 385 scenarios. With two resets the shortcut actually won on historical data. The theorem optimizes expectations under a specified law, not every realized sequence.
 - [Waiting time](slides/Slide-3.png). Six quiet days after the last reset, the lognormal fit gives a median additional wait of 3.4 days. Only 17 historical gaps exceeded six days. Three ended within the next 24 hours.
 
+A follow-up analysis of when resets actually benefit users, with the public-data limits on that estimate, is in [analysis/THRESHOLDS.md](analysis/THRESHOLDS.md).
+
 The slides use Grok Bot's [announcement log](data/announcements.csv). The paper also checks NextReset. Across 84 daily forecasts the lognormal fit narrowly beat a running average on one archive and lost on the other. A public notice does not guarantee an account refill.
 
 ## Reproduce the study
